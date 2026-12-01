@@ -1,0 +1,62 @@
+# MySQL 8.0 低内存配置模板（2GB 内存机器专用）
+# 用法（CentOS 9 / MySQL 官方源）：
+#   sudo cp this-file /etc/my.cnf.d/my-small.cnf
+#   sudo systemctl restart mysqld
+# 验证：mysql -uroot -p -e "SHOW VARIABLES LIKE 'innodb_buffer_pool_size';"
+#
+# 预期效果：mysqld 常驻内存从默认 400~600MB 降到 150~250MB
+# 注意：若 WordPress 与工作台共用同一个 mysqld 实例，需兼顾 WordPress 需求再调
+
+[mysqld]
+# ---------- 核心：InnoDB 缓冲池（内存占用大头）----------
+# 默认 128M；数据量小（9 张表）时 64M 也够，想更省可改 64M
+innodb_buffer_pool_size = 128M
+innodb_buffer_pool_instances = 1
+
+# ---------- 关闭性能监控（省 100MB+，效果最明显）----------
+# 关闭后 performance_schema 库的表不可查，但对应用零影响
+performance_schema = OFF
+
+# ---------- 连接数（默认 151，每连接都要占内存）----------
+# 个人使用 30 足够；若前端报 "too many connections" 再往上调
+max_connections = 30
+max_connect_errors = 100
+
+# ---------- InnoDB 日志与刷盘 ----------
+# 8.0.30+ 用 innodb_redo_log_capacity 替代旧的 innodb_log_file_size
+innodb_redo_log_capacity = 64M
+innodb_log_buffer_size = 4M
+innodb_flush_log_at_trx_commit = 2
+
+# ---------- 表缓存 ----------
+table_open_cache = 64
+table_definition_cache = 200
+
+# ---------- 每连接缓冲区（按需分配，调小不伤性能）----------
+sort_buffer_size = 256K
+read_buffer_size = 256K
+read_rnd_buffer_size = 256K
+join_buffer_size = 256K
+
+# ---------- 临时表 ----------
+tmp_table_size = 16M
+max_heap_table_size = 16M
+
+# ---------- 字符集与校验 ----------
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+# ---------- 时区（15 天数据保留依赖正确时间）----------
+default-time-zone = '+08:00'
+
+# ---------- 跳过反向 DNS 解析 ----------
+skip-name-resolve
+
+# 说明：binlog 未关闭（保留了你之前的时间点恢复能力）。
+# binlog 主要占磁盘，内存占用很小，不建议为了省内存关掉它。
+
+[mysql]
+default-character-set = utf8mb4
+
+[client]
+default-character-set = utf8mb4

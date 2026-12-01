@@ -1,0 +1,19 @@
+# Web 框架与服务器
+fastapi>=0.115.0,<1.0
+uvicorn[standard]>=0.30.0
+
+# ORM 与数据校验
+SQLAlchemy>=2.0.30,<3.0
+pydantic>=2.7.0,<3.0
+pydantic-settings>=2.3.0
+
+# 数据库驱动（按 DATABASE_URL 自动选用）
+psycopg[binary]>=3.1.18        # PostgreSQL
+pymysql>=1.1.0                 # MySQL
+
+# 数据库迁移
+alembic>=1.13.0
+
+# 工具
+python-dotenv>=1.0.0
+httpx>=0.27.0                  # 冒烟测试脚本使用

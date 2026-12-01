@@ -1,0 +1,63 @@
+# Docker Compose 一键部署（后端 + MySQL + Nginx）
+# 用法：在 workbench/deploy 目录下 `docker compose up -d --build`
+
+services:
+  # ---------- MySQL 数据库 ----------
+  db:
+    image: mysql:8.0
+    container_name: workbench-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root}
+      MYSQL_DATABASE: workbench
+      MYSQL_USER: workbench
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-change_me_root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------- 后端 API ----------
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: workbench-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: 个人日常工作台
+      DEBUG: "false"
+      LOG_LEVEL: INFO
+      DATABASE_URL: mysql+pymysql://workbench:${MYSQL_PASSWORD:-change_me}@db:3306/workbench?charset=utf8mb4
+      RETENTION_DAYS: "15"
+      CLEANUP_INTERVAL_HOURS: "6"
+      # 留空 = 不启用应用鉴权；前端默认不带 Token，填非空值会导致所有 API 返回 401
+      # 公网入口请用 Nginx Basic Auth 保护（见 docs/云服务器部署方案.md 附录 B）
+      API_KEY: ${API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+      FRONTEND_DIR: /app/frontend
+    volumes:
+      - ../frontend:/app/frontend:ro     # 挂载前端（后端已托管 /）
+    expose:
+      - "8000"
+
+  # ---------- Nginx 反向代理 ----------
+  nginx:
+    image: nginx:alpine
+    container_name: workbench-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/workbench-docker.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  db_data:

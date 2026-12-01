@@ -1,0 +1,40 @@
+# Python / 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 环境变量与密钥（只提交模板）
+.env
+.env.*
+!.env.example
+!.env.test.example
+!product.env.example
+
+# 数据库与日志
+*.db
+*.sqlite3
+*.log
+
+# 前端依赖与构建产物
+node_modules/
+dist/
+build/
+out/
+
+# 系统文件
+.DS_Store
+Thumbs.db

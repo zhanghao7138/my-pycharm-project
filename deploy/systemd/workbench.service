@@ -1,0 +1,30 @@
+[Unit]
+Description=Personal Workbench API (uvicorn)
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=workbench
+Group=workbench
+WorkingDirectory=/opt/workbench/backend
+EnvironmentFile=/opt/workbench/backend/.env
+# uvicorn 直接启动（不经过 run_server.py），显式给出包路径，避免找不到 app 包
+Environment=PYTHONPATH=/opt/workbench/backend
+
+# 用 venv 中的 uvicorn；只监听本机，由 Nginx 反代
+# 个人单用户场景 1 个 worker 足够，每多 1 个 worker 多吃约 30~50MB 内存；
+# 若以后并发上来，可改回 --workers 2 或 3（需同时把 DB 连接池调大）
+ExecStart=/opt/workbench/backend/.venv/bin/uvicorn app.main:app \
+    --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+# 安全加固
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

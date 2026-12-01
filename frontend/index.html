@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<!-- saved from url=(0028)https://43.136.174.250:8089/ -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人日常工作台</title>
+<style>
+  :root{
+    --blue:#3b82f6; --blue-deep:#2563eb; --blue-light:#eff6ff;
+    --green:#22c55e; --orange:#f59e0b; --red:#ef4444; --purple:#a855f7;
+    --text:#1e293b; --text-2:#64748b; --bg:#f1f5fb; --card:#ffffff;
+    --shadow:0 2px 10px rgba(37,99,235,.08);
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  body{background:var(--bg);color:var(--text);font-size:14px}
+  .app{display:flex;min-height:100vh}
+
+  /* ===== 侧边栏 ===== */
+  .sidebar{width:200px;flex-shrink:0;background:linear-gradient(180deg,#dbeafe 0%,#bfdbfe 55%,#93c5fd 100%);
+    padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .me{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+  .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#60a5fa,#c084fc);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:18px;
+    cursor:pointer;overflow:hidden;background-size:cover;background-position:center;position:relative}
+  .avatar:hover{box-shadow:0 0 0 3px rgba(59,130,246,.35)}
+  .avatar.has-img{color:transparent}
+  .me b{font-size:16px}
+  .me span{display:block;font-size:12px;color:var(--text-2)}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;
+    color:#334155;transition:.2s;user-select:none}
+  .nav-item:hover{background:rgba(255,255,255,.7)}
+  .nav-item.active{background:linear-gradient(90deg,#3b82f6,#60a5fa);color:#fff;box-shadow:0 4px 10px rgba(59,130,246,.35)}
+  .nav-item .ico{width:20px;text-align:center}
+
+  /* ===== 主区域 ===== */
+  .main{flex:1;padding:16px 22px 30px;min-width:0}
+  .topbar{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .search{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;
+    padding:9px 16px;color:var(--text-2);box-shadow:var(--shadow)}
+  .search input{border:none;outline:none;flex:1;font-size:13px;background:transparent;color:var(--text)}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:18px}
+  .bell{position:relative;font-size:20px;cursor:pointer}
+  .bell .badge{position:absolute;top:-6px;right:-8px;background:var(--red);color:#fff;font-size:10px;
+    border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+  .datetime{text-align:right;font-size:13px;color:var(--text-2);line-height:1.5}
+  .datetime b{color:var(--text)}
+  .user{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .user .avatar{width:36px;height:36px;font-size:15px}
+
+  /* 标题区 */
+  .hero{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .hero h1{font-size:26px;font-weight:800;color:#1d4ed8}
+  .hero p{color:var(--text-2);margin-top:6px}
+  .hero .illus{margin-left:auto;font-size:44px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.08))}
+  .range-tabs{display:flex;gap:8px;align-items:center;margin:6px 0 0 auto;flex-wrap:wrap}
+  .tab{padding:6px 14px;border-radius:999px;background:#fff;color:var(--text-2);cursor:pointer;font-size:13px;box-shadow:var(--shadow)}
+  .tab.active{background:var(--blue);color:#fff}
+  .date-range{font-size:13px;color:var(--text-2);background:#fff;padding:6px 12px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer;user-select:none}
+  .date-range:hover{color:var(--blue)}
+  .range-tabs .tab:hover{opacity:.85}
+
+  /* 卡片通用 */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+  .card.stat{transition:transform .15s,box-shadow .15s}
+  .card.stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.10)}
+  .scope-chip{font-size:12px;color:var(--blue);background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:4px 10px;cursor:pointer;user-select:none}
+  .scope-chip:hover{background:#dbeafe}
+  .card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--blue)}
+  .card h3 .link{margin-left:auto;font-size:12px;color:var(--text-2);font-weight:normal;cursor:pointer}
+
+  /* 统计卡 */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+  .stat{display:flex;align-items:center;gap:12px}
+  .stat .ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex-shrink:0}
+  .stat .num{font-size:24px;font-weight:800;line-height:1.1}
+  .stat .lbl{font-size:12px;color:var(--text-2)}
+  .stat .delta{font-size:11px}
+  .delta.up{color:var(--red)} .delta.down{color:var(--green)}
+  .progress-mini{height:6px;background:#e2e8f0;border-radius:4px;margin-top:4px;overflow:hidden}
+  .progress-mini i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#3b82f6);border-radius:4px}
+
+  /* 图表行 */
+  .row-charts{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-bottom:16px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--text-2);margin-bottom:8px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+  /* 待办 + 日程 */
+  .row-todo{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:16px}
+  .btn-add{background:var(--blue);color:#fff;border:none;border-radius:999px;padding:7px 16px;font-size:13px;cursor:pointer;font-weight:normal}
+  .todo-item{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px dashed #e2e8f0}
+  .todo-item:last-child{border-bottom:none}
+  .todo-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue);cursor:pointer}
+  .todo-item .name{flex:1}
+  .todo-item.done .name{text-decoration:line-through;color:#94a3b8}
+  .tag{font-size:11px;padding:3px 10px;border-radius:999px;flex-shrink:0}
+  .tag.work{background:#dbeafe;color:#1d4ed8}
+  .tag.comm{background:#dcfce7;color:#15803d}
+  .tag.plan{background:#fef3c7;color:#b45309}
+  .tag.meet{background:#fee2e2;color:#b91c1c}
+  .tag.doc{background:#e0e7ff;color:#4338ca}
+  .tag.proj{background:#cffafe;color:#0e7490}
+  .tag.review{background:#f3e8ff;color:#7e22ce}
+  .todo-item .time{color:var(--text-2);font-size:13px;width:48px;text-align:right}
+  .sched-item{display:flex;gap:10px;padding:8px 0}
+  .sched-item .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex-shrink:0}
+  .sched-item .tm{color:var(--text-2);width:110px;flex-shrink:0;font-size:13px}
+  .sched-item .what{flex:1}
+
+  /* 底部四宫格 */
+  .row-bottom{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:14px}
+  .goal{margin-bottom:12px}
+  .goal .g-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+  .goal .g-top b{color:var(--blue-deep)}
+  .goal .bar{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+  .goal .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#34d399,#10b981)}
+  .memo-item{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:13px}
+  .memo-item input{width:16px;height:16px;accent-color:var(--green);cursor:pointer}
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tool{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:12px;
+    background:#f8fafc;cursor:pointer;transition:.2s;font-size:12px}
+  .tool:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .tool .t-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+  .review-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:#166534}
+  .btn-review{width:100%;margin-top:10px;background:linear-gradient(90deg,#3b82f6,#2563eb);color:#fff;border:none;
+    border-radius:999px;padding:10px;font-size:14px;cursor:pointer;font-weight:bold}
+
+  /* ===== 多页面视图 ===== */
+  .view{display:none}
+  .view.active{display:block;animation:fadein .25s}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .page-title{font-size:22px;font-weight:800;color:#1d4ed8;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  input.txt,select.sel{border:1px solid #dbe3ef;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;background:#fff;color:var(--text)}
+  input.txt:focus,select.sel:focus{border-color:var(--blue)}
+  .btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer}
+  .btn:hover{background:var(--blue-deep)}
+  .btn.ghost{background:#eef2ff;color:var(--blue-deep)}
+  .btn.danger{background:#fee2e2;color:#b91c1c}
+  .empty{color:#94a3b8;text-align:center;padding:20px 0;font-size:13px}
+
+  /* 任务管理 */
+  .task-row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px dashed #e2e8f0}
+  .task-row:last-child{border-bottom:none}
+  .task-row .name{flex:1}
+  .task-row.done .name{text-decoration:line-through;color:#94a3b8}
+  .status-tag{font-size:11px;padding:3px 10px;border-radius:999px;flex-shrink:0}
+  .status-tag.s-todo{background:#fef3c7;color:#b45309}
+  .status-tag.s-doing{background:#dbeafe;color:#1d4ed8}
+  .status-tag.s-done{background:#dcfce7;color:#15803d}
+  .icon-btn{border:none;background:transparent;cursor:pointer;font-size:15px;padding:2px 4px}
+
+  /* 项目 */
+  .proj-card .p-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .proj-card .p-top b{font-size:15px}
+  .proj-card .bar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-bottom:8px}
+  .proj-card .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#60a5fa,#3b82f6)}
+  .proj-card .meta{font-size:12px;color:var(--text-2)}
+
+  /* 文档 */
+  .doc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .doc-item{background:#f8fafc;border-radius:12px;padding:18px 12px;text-align:center;cursor:pointer;transition:.2s}
+  .doc-item:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .doc-item .d-ico{font-size:30px;margin-bottom:8px}
+  .doc-item .d-name{font-size:13px;margin-bottom:4px}
+  .doc-item .d-meta{font-size:11px;color:var(--text-2)}
+  /* ===== AI 助手选择弹窗 ===== */
+  .modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px}
+  .modal-mask.show{display:flex}
+  .ai-modal{background:#fff;border-radius:18px;width:min(680px,100%);max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:fadein .2s}
+  .ai-modal-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #eef2f7}
+  .ai-modal-hd h3{font-size:17px;display:flex;align-items:center;gap:8px}
+  .ai-modal-hd .close{border:none;background:#f1f5f9;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;color:var(--text-2);line-height:1}
+  .ai-modal-hd .close:hover{background:#e2e8f0}
+  .ai-modal-bd{padding:20px 24px 24px}
+  .ai-modal-tip{font-size:12px;color:var(--text-2);margin-bottom:16px}
+  .ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .ai-card{border:1px solid #eef2f7;border-radius:12px;padding:16px 8px;text-align:center;cursor:pointer;transition:.2s;background:#fff;text-decoration:none;color:var(--text);display:block}
+  .ai-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--blue)}
+  .ai-card .ai-logo{width:44px;height:44px;border-radius:12px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+  .ai-card .ai-name{font-size:13px;font-weight:600;margin-bottom:3px}
+  .ai-card .ai-desc{font-size:11px;color:var(--text-2);line-height:1.4}
+  @media(max-width:900px){.ai-grid{grid-template-columns:repeat(2,1fr)}}
+  /* ===== 通知面板 ===== */
+  .notif-panel{position:fixed;top:64px;right:24px;width:340px;max-height:70vh;overflow-y:auto;
+    background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);z-index:10001;display:none}
+  .notif-panel.show{display:block;animation:fadein .18s}
+  .notif-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #eef2f7}
+  .notif-hd b{font-size:15px}
+  .notif-hd .clear{font-size:12px;color:var(--blue);cursor:pointer}
+  .notif-item{display:flex;gap:10px;padding:13px 18px;border-bottom:1px solid #f4f6fa;cursor:pointer;transition:.15s}
+  .notif-item:hover{background:#f8fafc}
+  .notif-item:last-child{border-bottom:none}
+  .notif-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+  .notif-dot.info{background:var(--blue)}.notif-dot.warn{background:var(--orange)}.notif-dot.error{background:var(--red)}
+  .notif-item .nt{font-size:13px;color:var(--text);line-height:1.5}
+  .notif-item .nd{font-size:11px;color:var(--text-2);margin-top:3px}
+  .notif-empty{padding:32px 18px;text-align:center;color:var(--text-2);font-size:13px}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* 记录 */
+  textarea.note{width:100%;min-height:180px;border:1px solid #dbe3ef;border-radius:10px;padding:12px;
+    font-size:13px;resize:vertical;outline:none;font-family:inherit;line-height:1.7}
+  textarea.note:focus{border-color:var(--blue)}
+  .save-tip{font-size:12px;color:#94a3b8;margin-top:6px}
+
+  /* 设置 */
+  .set-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed #e2e8f0}
+  .set-row:last-child{border-bottom:none}
+  .set-row .lbl{flex:1}
+  .switch{position:relative;width:44px;height:24px;background:#cbd5e1;border-radius:999px;cursor:pointer;transition:.2s;flex-shrink:0}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on{background:var(--blue)}
+  .switch.on::after{left:23px}
+
+  @media (max-width:1100px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .row-charts,.row-todo,.row-bottom,.grid2,.grid3{grid-template-columns:1fr}
+    .doc-grid{grid-template-columns:repeat(2,1fr)}
+    .sidebar{width:64px;padding:18px 6px}
+    .sidebar .me b,.sidebar .me span,.nav-item span.txt{display:none}
+    .nav-item{justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="me">
+      <div class="avatar" id="sideAvatar" title="点击更换头像" onclick="document.getElementById('avatarFile').click()">我</div>
+      <div><b id="sideName" title="点击修改昵称" onclick="renameUser()" style="cursor:pointer">我的</b><span>个人工作台</span></div>
+    </div>
+    <div class="nav-item" data-view="dashboard"><span class="ico">🏠</span><span class="txt">日常工作台</span></div>
+    <div class="nav-item active" data-view="tasks"><span class="ico">✅</span><span class="txt">任务管理</span></div>
+    <div class="nav-item" data-view="schedule"><span class="ico">📅</span><span class="txt">日程安排</span></div>
+    <div class="nav-item" data-view="plan"><span class="ico">📋</span><span class="txt">工作计划</span></div>
+    <div class="nav-item" data-view="projects"><span class="ico">📊</span><span class="txt">项目进度</span></div>
+    <div class="nav-item" data-view="notes"><span class="ico">📝</span><span class="txt">日常记录</span></div>
+    <div class="nav-item" data-view="docs"><span class="ico">📁</span><span class="txt">文档资料</span></div>
+    <div class="nav-item" data-view="collab"><span class="ico">💬</span><span class="txt">协作沟通</span></div>
+    <div class="nav-item" data-view="tools"><span class="ico">🧰</span><span class="txt">效率工具</span></div>
+    <div class="nav-item" data-view="settings"><span class="ico">⚙️</span><span class="txt">系统设置</span></div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <div class="topbar">
+      <div class="search">🔍 <input id="searchBox" placeholder="搜索任务、文档、笔记、日程..."></div>
+      <div class="top-right">
+        <div class="bell" id="bellBtn" onclick="openNotifications()" title="查看通知">🔔<span class="badge" id="notifBadge" style="display:none">0</span></div>
+        <div class="datetime"><b id="nowDate">2026年11月23日 星期一</b><br><span id="nowTime">17:45:23</span></div>
+        <div class="user" onclick="renameUser()" title="点击修改昵称"><div class="avatar" id="topAvatar" title="点击更换头像" onclick="event.stopPropagation();document.getElementById('avatarFile').click()">小</div><span id="userName">小元</span> ▾</div>
+      </div>
+    </div>
+    <input type="file" id="avatarFile" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+
+    <!-- ========== 视图：日常工作台 ========== -->
+    <section class="view" id="view-dashboard">
+      <div class="hero">
+        <div>
+          <h1>个人日常工作台</h1>
+          <p>高效规划 · 有序执行 · 及时复盘 · 让每一天都高效</p>
+        </div>
+        <div class="range-tabs">
+          <div class="tab active" data-range="today">今天</div>
+          <div class="tab" data-range="7d">近7天</div>
+          <div class="tab" data-range="30d">近30天</div>
+          <div class="tab" data-range="month">本月</div>
+          <div class="date-range" id="dateRange" title="点击自定义日期区间">📅 今天</div>
+          <div id="customRangeBox" style="display:none;align-items:center;gap:6px;background:#fff;padding:6px 10px;border-radius:10px;box-shadow:var(--shadow);font-size:12px">
+            <input type="date" id="rangeStart" class="txt" style="width:132px">
+            <span style="color:var(--text-2)">~</span>
+            <input type="date" id="rangeEnd" class="txt" style="width:132px">
+            <button class="btn" style="padding:4px 10px" onclick="applyCustomRange()">应用</button>
+            <button class="btn ghost" style="padding:4px 10px" onclick="closeCustomRange()">取消</button>
+          </div>
+        </div>
+        <div class="illus">📚💻🪴</div>
+      </div>
+
+      <div class="stats">
+        <div class="card stat" style="cursor:pointer" title="点击查看待办任务明细" onclick="openStatDetail('todo')"><div class="ico" style="background:#3b82f6">☑️</div>
+          <div><div class="lbl">待办任务</div><div class="num" id="statTodo">2</div></div></div>
+        <div class="card stat" style="cursor:pointer" title="点击查看进行中任务明细" onclick="openStatDetail('doing')"><div class="ico" style="background:#60a5fa">▶️</div>
+          <div><div class="lbl">进行中</div><div class="num" id="statDoing">1</div></div></div>
+        <div class="card stat" style="cursor:pointer" title="点击查看已完成任务明细" onclick="openStatDetail('done')"><div class="ico" style="background:#22c55e">✅</div>
+          <div><div class="lbl">已完成</div><div class="num" id="statDone">2</div></div></div>
+        <div class="card stat" style="cursor:pointer" title="点击查看日程明细" onclick="openStatDetail('schedule')"><div class="ico" style="background:#818cf8">🗓️</div>
+          <div><div class="lbl" id="statSchedLabel">今日安排</div><div class="num" id="statSched">5</div></div></div>
+        <div class="card stat" style="cursor:pointer" title="点击查看目标明细" onclick="openStatDetail('goal')"><div class="ico" style="background:#f59e0b">⭐</div>
+          <div><div class="lbl" id="statGoalsLabel">本周目标</div><div class="num" id="statGoals">5</div>
+          <div style="font-size:11px;color:var(--text-2)">平均完成率 <span id="statGoalRate">72%</span></div>
+          <div class="progress-mini"><i id="statGoalBar" style="width: 72%;"></i></div></div></div>
+      </div>
+
+      <div class="row-charts">
+        <div class="card">
+          <h3>工作任务趋势 <select id="trendDays" onchange="onTrendDaysChange()" style="margin-left:auto;font-size:12px;color:var(--text-2);border:1px solid #e2e8f0;border-radius:6px;padding:2px 4px;background:#fff"><option value="7">近7天</option><option value="14">近14天</option></select></h3>
+          <div class="legend">
+            <span><i style="background:#3b82f6"></i>新增任务</span>
+            <span><i style="background:#22c55e"></i>完成任务</span>
+            <span><i style="background:#f59e0b;border-radius:50%"></i>完成率</span>
+          </div>
+          <svg id="trendChart" viewBox="0 0 640 240" width="100%"></svg>
+        </div>
+        <div class="card">
+          <h3>时间分配 <span class="link" id="timePeriodBtn" onclick="toggleTimePeriod()" style="margin-left:auto">本周 ▾</span><span class="link" onclick="toggleTimeLogForm()" style="margin-left:8px;color:var(--blue)">＋ 记录</span></h3>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <svg viewBox="0 0 200 200" width="170" style="flex-shrink:0">
+              <g id="donut" transform="rotate(-90 100 100)"></g>
+              <text x="100" y="94" text-anchor="middle" font-size="13" fill="#64748b">工作时长</text>
+              <text x="100" y="116" text-anchor="middle" font-size="22" font-weight="bold" fill="#1e293b" id="donutTotal">0h</text>
+            </svg>
+            <div style="flex:1;min-width:150px" id="donutLegend"></div>
+            <div id="timeLogForm" style="display:none;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #e2e8f0">
+              <input type="date" id="tlDate" class="txt" style="width:140px">
+              <select id="tlCategory" class="txt" style="width:110px">
+                <option>项目工作</option><option>资料整理</option><option>协作沟通</option><option>学习提升</option><option>日常事务</option>
+              </select>
+              <input type="number" id="tlHours" class="txt" min="0.1" max="24" step="0.1" placeholder="小时" style="width:80px">
+              <input type="text" id="tlNote" class="txt" placeholder="备注（可选）" style="flex:1;min-width:120px">
+              <button class="btn" onclick="addTimeLog()">保存</button>
+              <button class="btn" onclick="toggleTimeLogForm()" style="background:#94a3b8">取消</button>
+            </div>
+            <div id="timeLogList" style="margin-top:10px;font-size:12px;color:#64748b"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-todo">
+        <div class="card">
+          <h3>今日待办清单 (<span id="todoCount">3</span>)
+            <button class="btn-add" onclick="showView('tasks')">＋ 新建任务</button>
+          </h3>
+          <div id="todoList"><label class="todo-item"><input type="checkbox" disabled="">
+     <span class="name">完善下周工作计划</span><span class="tag plan">计划</span>
+     <span class="time">10:00</span></label><label class="todo-item"><input type="checkbox" disabled="">
+     <span class="name">准备会议材料</span><span class="tag meet">会议</span>
+     <span class="time">11:00</span></label><label class="todo-item"><input type="checkbox" disabled="">
+     <span class="name">跟进项目进度</span><span class="tag proj">项目</span>
+     <span class="time">14:00</span></label></div>
+        </div>
+        <div class="card">
+          <h3>今日日程安排 <span class="link" onclick="showView('schedule')">查看日历 ›</span></h3>
+          <div id="dashSchedule"><div class="sched-item"><span class="dot" style="background:#ef4444"></span>
+     <span class="tm">09:00 - 10:00</span><span class="what">团队晨会（线上）</span></div><div class="sched-item"><span class="dot" style="background:#3b82f6"></span>
+     <span class="tm">10:00 - 11:00</span><span class="what">项目进度汇报</span></div><div class="sched-item"><span class="dot" style="background:#22c55e"></span>
+     <span class="tm">14:00 - 15:30</span><span class="what">需求讨论会议</span></div><div class="sched-item"><span class="dot" style="background:#f59e0b"></span>
+     <span class="tm">16:00 - 17:00</span><span class="what">文档整理与归档</span></div><div class="sched-item"><span class="dot" style="background:#a855f7"></span>
+     <span class="tm">19:30 - 20:30</span><span class="what">学习提升（AI 工具）</span></div></div>
+        </div>
+      </div>
+
+      <div class="row-bottom">
+        <div class="card">
+          <h3>本周目标 <span class="link" onclick="showView('plan')">查看全部 ›</span></h3>
+          <div id="dashGoals"><div class="goal">
+    <div class="g-top"><span>🎯 完成项目阶段性文档</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(0)">100%</b></div>
+    <div class="bar"><i style="width:100%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 优化工作流程</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(1)">80%</b></div>
+    <div class="bar"><i style="width:80%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 学习1个新工具</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(2)">60%</b></div>
+    <div class="bar"><i style="width:60%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 输出1篇工作复盘</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(3)">40%</b></div>
+    <div class="bar"><i style="width:40%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 整理资料库</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(4)">80%</b></div>
+    <div class="bar"><i style="width:80%"></i></div></div></div>
+        </div>
+        <div class="card">
+          <h3>工作备忘 📌</h3>
+          <div class="row" style="margin-bottom:8px">
+            <input class="txt" id="memoInput" placeholder="输入备忘事项..." style="flex:1;min-width:140px">
+            <button class="btn" onclick="addMemo()">＋ 添加</button>
+          </div>
+          <div id="memoList"><label class="memo-item"><input type="checkbox" checked="" data-i="0">整理会议纪要</label><label class="memo-item"><input type="checkbox" data-i="1">更新项目台账</label><label class="memo-item"><input type="checkbox" data-i="2">准备汇报PPT</label><label class="memo-item"><input type="checkbox" data-i="3">跟进重要事项</label></div>
+        </div>
+        <div class="card">
+          <h3>效率工具 🧰</h3>
+          <div class="tools">
+            <div class="tool" onclick="openAIModal()"><span class="t-ico" style="background:#6366f1">🤖</span>AI助手</div>
+            <div class="tool" onclick="showView('docs')"><span class="t-ico" style="background:#3b82f6">📄</span>在线文档</div>
+            <div class="tool" onclick="showView('docs')"><span class="t-ico" style="background:#22c55e">☁️</span>云盘存储</div>
+            <div class="tool" onclick="showView('notes')"><span class="t-ico" style="background:#8b5cf6">🧠</span>思维导图</div>
+            <div class="tool" onclick="showView('docs')"><span class="t-ico" style="background:#10b981">📊</span>表格管理</div>
+            <div class="tool" onclick="showView('tools')"><span class="t-ico" style="background:#64748b">🔗</span>快捷链接</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>本周复盘 📋</h3>
+          <div class="review-item">✔ 目标完成情况</div>
+          <div class="review-item">✔ 重点工作成果</div>
+          <div class="review-item">✔ 问题与改进</div>
+          <div class="review-item">✔ 下周工作规划</div>
+          <button class="btn-review" onclick="showView('notes')">开始复盘</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 视图：任务管理 ========== -->
+    <section class="view active" id="view-tasks">
+      <div class="page-title">✅ 任务管理</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row">
+          <input class="txt" id="taskInput" placeholder="输入新任务名称，回车快速添加" style="flex:1;min-width:220px">
+          <select class="sel" id="taskTag">
+            <option value="工作">工作</option><option value="沟通">沟通</option><option value="计划">计划</option>
+            <option value="会议">会议</option><option value="资料">资料</option><option value="项目">项目</option><option value="复盘">复盘</option>
+          </select>
+          <button class="btn" onclick="addTask()">＋ 添加任务</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn ghost f-btn" data-f="all">全部</button>
+          <button class="btn ghost f-btn" data-f="todo">待办</button>
+          <button class="btn ghost f-btn" data-f="doing">进行中</button>
+          <button class="btn ghost f-btn" data-f="done">已完成</button>
+          <span class="scope-chip" id="taskScopeChip" onclick="toggleTaskScope()" title="切换全部时间 / 当前日期区间">🕒 全部时间</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--text-2)" id="taskSummary">共 5 条：待办 2 · 进行中 1 · 已完成 2</span>
+        </div>
+        <div id="taskList"><div class="task-row done">
+      <span class="name">整理项目周报并提交</span>
+      <span class="tag work">工作</span>
+      <span class="status-tag s-done" style="cursor:pointer" title="点击切换状态" onclick="cycleStatus(0)">已完成</span>
+      <button class="icon-btn" title="删除" onclick="delTask(0)">🗑️</button>
+    </div><div class="task-row done">
+      <span class="name">回复重要邮件</span>
+      <span class="tag comm">沟通</span>
+      <span class="status-tag s-done" style="cursor:pointer" title="点击切换状态" onclick="cycleStatus(1)">已完成</span>
+      <button class="icon-btn" title="删除" onclick="delTask(1)">🗑️</button>
+    </div><div class="task-row ">
+      <span class="name">完善下周工作计划</span>
+      <span class="tag plan">计划</span>
+      <span class="status-tag s-todo" style="cursor:pointer" title="点击切换状态" onclick="cycleStatus(2)">待办</span>
+      <button class="icon-btn" title="删除" onclick="delTask(2)">🗑️</button>
+    </div><div class="task-row ">
+      <span class="name">准备会议材料</span>
+      <span class="tag meet">会议</span>
+      <span class="status-tag s-todo" style="cursor:pointer" title="点击切换状态" onclick="cycleStatus(3)">待办</span>
+      <button class="icon-btn" title="删除" onclick="delTask(3)">🗑️</button>
+    </div><div class="task-row ">
+      <span class="name">跟进项目进度</span>
+      <span class="tag proj">项目</span>
+      <span class="status-tag s-doing" style="cursor:pointer" title="点击切换状态" onclick="cycleStatus(4)">进行中</span>
+      <button class="icon-btn" title="删除" onclick="delTask(4)">🗑️</button>
+    </div></div>
+      </div>
+    </section>
+
+    <!-- ========== 视图：日程安排 ========== -->
+    <section class="view" id="view-schedule">
+      <div class="page-title">📅 日程安排</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row">
+          <input class="txt" type="date" id="schDate">
+          <input class="txt" type="time" id="schStart"> <span style="color:var(--text-2)">至</span> <input class="txt" type="time" id="schEnd">
+          <input class="txt" id="schTitle" placeholder="日程内容，如：团队晨会" style="flex:1;min-width:180px">
+          <button class="btn" onclick="addSchedule()">＋ 添加日程</button>
+        </div>
+      </div>
+      <div class="card"><h3>日程列表 <span class="scope-chip" id="schScopeChip" onclick="toggleScheduleScope()" title="切换全部时间 / 当前日期区间">🕒 全部时间</span></h3><div id="schList"><div class="sched-item">
+      <span class="dot" style="background:#ef4444"></span>
+      <span class="tm" style="width:170px">2026-11-23 09:00-10:00</span>
+      <span class="what">团队晨会（线上）</span>
+      <button class="icon-btn" onclick="delSchedule(0)">🗑️</button></div><div class="sched-item">
+      <span class="dot" style="background:#3b82f6"></span>
+      <span class="tm" style="width:170px">2026-11-23 10:00-11:00</span>
+      <span class="what">项目进度汇报</span>
+      <button class="icon-btn" onclick="delSchedule(1)">🗑️</button></div><div class="sched-item">
+      <span class="dot" style="background:#22c55e"></span>
+      <span class="tm" style="width:170px">2026-11-23 14:00-15:30</span>
+      <span class="what">需求讨论会议</span>
+      <button class="icon-btn" onclick="delSchedule(2)">🗑️</button></div><div class="sched-item">
+      <span class="dot" style="background:#f59e0b"></span>
+      <span class="tm" style="width:170px">2026-11-23 16:00-17:00</span>
+      <span class="what">文档整理与归档</span>
+      <button class="icon-btn" onclick="delSchedule(3)">🗑️</button></div><div class="sched-item">
+      <span class="dot" style="background:#a855f7"></span>
+      <span class="tm" style="width:170px">2026-11-23 19:30-20:30</span>
+      <span class="what">学习提升（AI 工具）</span>
+      <button class="icon-btn" onclick="delSchedule(4)">🗑️</button></div></div></div>
+    </section>
+
+    <!-- ========== 视图：工作计划 ========== -->
+    <section class="view" id="view-plan">
+      <div class="page-title">📋 工作计划 · 本周目标</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row">
+          <input class="txt" id="goalInput" placeholder="输入新目标，如：完成项目阶段性文档" style="flex:1;min-width:220px">
+          <button class="btn" onclick="addGoal()">＋ 添加目标</button>
+        </div>
+      </div>
+      <div class="card"><h3>目标列表（点击百分比可调整进度） <span class="scope-chip" id="goalScopeChip" onclick="toggleGoalScope()" title="切换全部时间 / 当前日期区间">🕒 全部时间</span></h3><div id="goalList"><div class="goal">
+    <div class="g-top"><span>🎯 完成项目阶段性文档</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(0)">100%</b></div>
+    <div class="bar"><i style="width:100%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 优化工作流程</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(1)">80%</b></div>
+    <div class="bar"><i style="width:80%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 学习1个新工具</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(2)">60%</b></div>
+    <div class="bar"><i style="width:60%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 输出1篇工作复盘</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(3)">40%</b></div>
+    <div class="bar"><i style="width:40%"></i></div></div><div class="goal">
+    <div class="g-top"><span>🎯 整理资料库</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(4)">80%</b></div>
+    <div class="bar"><i style="width:80%"></i></div></div></div></div>
+    </section>
+
+    <!-- ========== 视图：项目进度 ========== -->
+    <section class="view" id="view-projects">
+      <div class="page-title">📊 项目进度</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row">
+          <input class="txt" id="projNameInput" placeholder="输入新项目名称，如：官网改版" style="flex:1;min-width:200px">
+          <input class="txt" id="projOwnerInput" placeholder="负责人" value="我" style="width:110px">
+          <input class="txt" id="projDeadlineInput" type="date" title="截止日期（可选）" style="width:150px">
+          <button class="btn" onclick="addProject()">＋ 添加项目</button>
+        </div>
+      </div>
+      <div class="grid3" id="projGrid">
+    <div class="card proj-card">
+      <div class="p-top"><b>官网改版项目</b><span class="tag proj">65%</span></div>
+      <div class="bar"><i style="width:65%"></i></div>
+      <div class="meta">负责人：我 · 截止：2026-11-30</div>
+      <button class="btn ghost" style="margin-top:10px" onclick="editProject(0)">更新进度</button>
+    </div>
+    <div class="card proj-card">
+      <div class="p-top"><b>App 2.0 迭代</b><span class="tag proj">40%</span></div>
+      <div class="bar"><i style="width:40%"></i></div>
+      <div class="meta">负责人：小元 · 截止：2026-12-15</div>
+      <button class="btn ghost" style="margin-top:10px" onclick="editProject(1)">更新进度</button>
+    </div>
+    <div class="card proj-card">
+      <div class="p-top"><b>数据中台建设</b><span class="tag proj">80%</span></div>
+      <div class="bar"><i style="width:80%"></i></div>
+      <div class="meta">负责人：团队 · 截止：2026-11-25</div>
+      <button class="btn ghost" style="margin-top:10px" onclick="editProject(2)">更新进度</button>
+    </div></div>
+    </section>
+
+    <!-- ========== 视图：日常记录 ========== -->
+    <section class="view" id="view-notes">
+      <div class="page-title">📝 日常记录</div>
+      <div class="card">
+        <h3>今日记录 / 周复盘 <span class="link" id="noteSaved">已自动保存</span></h3>
+        <textarea class="note" id="noteArea" placeholder="记录今天的工作内容、收获、问题与改进..."></textarea>
+        <div class="save-tip">💡 内容自动保存在本地浏览器，随时关闭页面不会丢失。</div>
+      </div>
+    </section>
+
+    <!-- ========== 视图：文档资料 ========== -->
+    <section class="view" id="view-docs">
+      <div class="page-title">📁 文档资料</div>
+      <div class="doc-grid" id="docGrid"><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">📄</div>
+   <div class="d-name">项目周报模板.docx</div><div class="d-meta">修改于 3 天前</div></div><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">📊</div>
+   <div class="d-name">2026 Q4 工作台账.xlsx</div><div class="d-meta">修改于 今天</div></div><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">📑</div>
+   <div class="d-name">需求文档 V2.pdf</div><div class="d-meta">修改于 1 天前</div></div><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">🖼️</div>
+   <div class="d-name">品牌视觉规范.png</div><div class="d-meta">修改于 1 周前</div></div><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">📝</div>
+   <div class="d-name">会议纪要汇总.md</div><div class="d-meta">修改于 2 天前</div></div><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">🧠</div>
+   <div class="d-name">产品规划脑图.xmind</div><div class="d-meta">修改于 5 天前</div></div><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">📥</div>
+   <div class="d-name">客户反馈归档.zip</div><div class="d-meta">修改于 2 周前</div></div><div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">☁️</div>
+   <div class="d-name">云端备份文件夹</div><div class="d-meta">同步于 1 小时前</div></div></div>
+    </section>
+
+    <!-- ========== 视图：协作沟通 ========== -->
+    <section class="view" id="view-collab">
+      <div class="page-title">💬 协作沟通</div>
+      <div class="grid3">
+        <div class="card"><h3>团队群组</h3>
+          <div class="sched-item"><span class="dot" style="background:#3b82f6"></span><span class="what">项目组 · 12 人</span></div>
+          <div class="sched-item"><span class="dot" style="background:#22c55e"></span><span class="what">设计协作群 · 8 人</span></div>
+          <div class="sched-item"><span class="dot" style="background:#f59e0b"></span><span class="what">跨部门对接 · 5 人</span></div>
+        </div>
+        <div class="card"><h3>待回复消息</h3>
+          <div class="todo-item"><span class="name">张三：周报模板能发我一份吗？</span><span class="tag work">工作</span></div>
+          <div class="todo-item"><span class="name">李四：明天 10 点评审会确认参加</span><span class="tag meet">会议</span></div>
+          <div class="todo-item"><span class="name">王五：需求文档 V2 已更新</span><span class="tag doc">资料</span></div>
+        </div>
+        <div class="card"><h3>快速留言</h3>
+          <textarea class="note" style="min-height:90px" id="msgArea" placeholder="写给自己的留言或待沟通事项..."></textarea>
+          <button class="btn" style="margin-top:10px" onclick="saveMsg()">保存留言</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 视图：效率工具 ========== -->
+    <section class="view" id="view-tools">
+      <div class="page-title">🧰 效率工具</div>
+      <div class="doc-grid">
+        <div class="doc-item" onclick="openAIModal()"><div class="d-ico">🤖</div><div class="d-name">AI 助手</div><div class="d-meta">智能问答与写作</div></div>
+        <div class="doc-item"><div class="d-ico">📄</div><div class="d-name">在线文档</div><div class="d-meta">撰写与协作编辑</div></div>
+        <div class="doc-item"><div class="d-ico">☁️</div><div class="d-name">云盘存储</div><div class="d-meta">文件备份与同步</div></div>
+        <div class="doc-item"><div class="d-ico">🧠</div><div class="d-name">思维导图</div><div class="d-meta">梳理思路与结构</div></div>
+        <div class="doc-item"><div class="d-ico">📊</div><div class="d-name">表格管理</div><div class="d-meta">数据台账与统计</div></div>
+        <div class="doc-item"><div class="d-ico">🔗</div><div class="d-name">快捷链接</div><div class="d-meta">常用网站收藏</div></div>
+      </div>
+    </section>
+
+    <!-- ========== 视图：系统设置 ========== -->
+    <section class="view" id="view-settings">
+      <div class="page-title">⚙️ 系统设置</div>
+      <div class="grid2">
+        <div class="card">
+          <h3>个人设置</h3>
+          <div class="set-row"><span class="lbl">昵称（显示在右上角）</span>
+            <input class="txt" id="setName" style="width:160px" placeholder="小元"></div>
+          <div class="set-row"><span class="lbl">每日提醒</span><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-row"><span class="lbl">周末隐藏工作数据</span><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+          <button class="btn" style="margin-top:12px" onclick="saveSettings()">保存设置</button>
+        </div>
+        <div class="card">
+          <h3>数据管理</h3>
+          <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">所有数据（任务、日程、目标、记录）均保存在本地浏览器 localStorage 中。</p>
+          <button class="btn ghost" onclick="exportData()">导出数据 (JSON)</button>
+          <button class="btn danger" style="margin-left:8px" onclick="resetData()">清空全部数据</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+ * 个人日常工作台 —— 前端数据层（REST API 版）
+ * 页面布局与样式保持原样；所有业务数据通过 /api 与后端交互，不在浏览器落库。
+ * ===================================================================== */
+
+/* ---------- API 客户端：类型化封装 + 加载态 / 错误态 / 错误映射 ---------- */
+const API_BASE = (window.WORKBENCH_CONFIG && window.WORKBENCH_CONFIG.apiBase) || '/api';
+const API_TOKEN = (window.WORKBENCH_CONFIG && window.WORKBENCH_CONFIG.apiToken) || '';
+
+class ApiError extends Error {
+  constructor(message, code, status, detail) {
+    super(message);
+    this.code = code; this.status = status; this.detail = detail;
+  }
+}
+
+const api = {
+  async request(path, { method = 'GET', body, silent = false } = {}) {
+    const headers = { 'Accept': 'application/json' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (API_TOKEN) headers['Authorization'] = `Bearer ${API_TOKEN}`;
+    let res;
+    try {
+      res = await fetch(API_BASE + path, {
+        method, headers, body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch (e) {
+      if (!silent) toast('无法连接服务器，请检查后端服务是否已启动', 'error');
+      throw new ApiError('网络连接失败', 'OFFLINE', 0, null);
+    }
+    if (res.status === 204) return null;
+    let payload = null;
+    try { payload = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
+    if (!res.ok) {
+      const msg = (payload && payload.message) || `请求失败（${res.status}）`;
+      const code = (payload && payload.code) || 'HTTP_ERROR';
+      if (!silent) toast(typeof msg === 'string' ? msg : '请求参数有误', 'error');
+      throw new ApiError(msg, code, res.status, payload && payload.detail);
+    }
+    return payload;
+  },
+  get(p, o) { return this.request(p, o); },
+  post(p, b, o) { return this.request(p, { ...o, method: 'POST', body: b }); },
+  patch(p, b, o) { return this.request(p, { ...o, method: 'PATCH', body: b }); },
+  put(p, b, o) { return this.request(p, { ...o, method: 'PUT', body: b }); },
+  del(p, o) { return this.request(p, { ...o, method: 'DELETE' }); },
+};
+
+/* ---------- 轻量提示组件 ---------- */
+function toast(msg, type = 'info') {
+  let box = document.getElementById('toastBox');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'toastBox';
+    Object.assign(box.style, {
+      position: 'fixed', right: '22px', bottom: '22px', zIndex: '9999',
+      display: 'flex', flexDirection: 'column', gap: '8px',
+    });
+    document.body.appendChild(box);
+  }
+  const el = document.createElement('div');
+  const color = type === 'error' ? '#ef4444' : type === 'success' ? '#22c55e' : '#3b82f6';
+  Object.assign(el.style, {
+    background: color, color: '#fff', padding: '10px 16px', borderRadius: '10px',
+    boxShadow: '0 6px 20px rgba(0,0,0,.15)', fontSize: '13px', maxWidth: '320px',
+    animation: 'fadein .2s',
+  });
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* ---------- 全局状态（由后端 bootstrap 注入） ---------- */
+const state = {
+  tasks: [], schedules: [], goals: [], memos: [], projects: [], timeLogs: [],
+  note: '', message: '', username: '小元', avatar: '', notifications: [], stats: {},
+  trend: null, allocation: null, timePeriod: 'week',
+  dateRange: 'today', customRange: null,
+  taskRangeScoped: false, scheduleRangeScoped: false, goalRangeScoped: false,
+};
+let taskFilter = 'all';
+let loading = false;
+
+function setLoading(v) {
+  loading = v;
+  document.body.style.cursor = v ? 'wait' : '';
+}
+
+/* ---------- 日期区间工具：所有统计都基于真实数据的日期字段 ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const dateStr = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const daysBetween = (start, end) => Math.round((new Date(end + 'T00:00:00') - new Date(start + 'T00:00:00')) / 86400000) + 1;
+
+/* 后端存的是 naive UTC；加 Z 后按浏览器本地日历日转换，与趋势接口口径一致。 */
+function isoToLocalDateKey(value) {
+  if (!value) return '';
+  const s = String(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(s);
+  const d = new Date(hasZone ? s : s + 'Z');
+  return Number.isNaN(d.getTime()) ? s.slice(0, 10) : dateStr(d);
+}
+
+function getRangeBounds() {
+  const now = new Date();
+  const today = dateStr(now);
+  let start = today, end = today, label = '今天';
+  switch (state.dateRange) {
+    case '7d':  start = dateStr(addDays(now, -6)); label = '近7天'; break;
+    case '30d': start = dateStr(addDays(now, -29)); label = '近30天'; break;
+    case 'month':
+      start = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-01`;
+      label = '本月';
+      break;
+    case 'custom':
+      start = (state.customRange && state.customRange.start) || today;
+      end = (state.customRange && state.customRange.end) || today;
+      if (end < start) [start, end] = [end, start];
+      label = '自定义区间';
+      break;
+    default:
+      state.dateRange = 'today';
+  }
+  let days = daysBetween(start, end);
+  if (days > 120) {  // 与后端分桶上限保持一致，避免图表与区间标签不一致
+    start = dateStr(addDays(new Date(end + 'T00:00:00'), -119));
+    days = 120;
+  }
+  return { start, end, label, days };
+}
+
+const inRange = (key, bounds) => !!key && key >= bounds.start && key <= bounds.end;
+
+function tasksInRange() {
+  const b = getRangeBounds();
+  return state.tasks.filter(t =>
+    inRange(isoToLocalDateKey(t.created_at), b) || inRange(isoToLocalDateKey(t.updated_at), b));
+}
+
+function schedulesInRange() {
+  const b = getRangeBounds();
+  return state.schedules.filter(s => inRange(s.date, b));
+}
+
+function goalsInRange() {
+  const b = getRangeBounds();
+  return state.goals.filter(g =>
+    inRange(isoToLocalDateKey(g.created_at), b) || inRange(isoToLocalDateKey(g.updated_at), b));
+}
+
+function timeLogsInRange() {
+  const b = getRangeBounds();
+  return state.timeLogs.filter(t => inRange(t.log_date, b));
+}
+
+/* ================= 路由：侧边栏页面切换 ================= */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + name);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === name));
+  try { localStorage.setItem('wb_view', name); } catch (e) {}
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.nav-item').forEach(n => n.onclick = () => showView(n.dataset.view));
+try {
+  const last = localStorage.getItem('wb_view');
+  if (last && document.getElementById('view-' + last)) showView(last);
+} catch (e) {}
+/* 日期区间控件：切换后所有统计基于同一真实数据区间重算 */
+document.querySelectorAll('.range-tabs .tab').forEach(t => {
+  t.onclick = () => setDateRange(t.dataset.range);
+});
+document.getElementById('dateRange').onclick = toggleCustomRange;
+
+function renderRangeTabs() {
+  const b = getRangeBounds();
+  document.querySelectorAll('.range-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.range === state.dateRange);
+  });
+  const dr = document.getElementById('dateRange');
+  if (dr) dr.textContent = `📅 ${b.start} ~ ${b.end}`;
+  const schedLabel = document.getElementById('statSchedLabel');
+  if (schedLabel) schedLabel.textContent = b.label === '今天' ? '今日安排' : `${b.label}安排`;
+  const goalLabel = document.getElementById('statGoalsLabel');
+  if (goalLabel) goalLabel.textContent = b.label === '今天' ? '今日目标' : `${b.label}目标`;
+  const timeBtn = document.getElementById('timePeriodBtn');
+  if (timeBtn) timeBtn.textContent = `${b.label} ▾`;
+  updateScopeChips();
+}
+
+function updateScopeChips() {
+  const b = getRangeBounds();
+  const pairs = [
+    ['taskScopeChip', state.taskRangeScoped],
+    ['schScopeChip', state.scheduleRangeScoped],
+    ['goalScopeChip', state.goalRangeScoped],
+  ];
+  pairs.forEach(([id, scoped]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = scoped ? `📅 ${b.label} · 仅区间内（点击看全部）` : '🕒 全部时间';
+  });
+}
+
+function openStatDetail(type) {
+  const b = getRangeBounds();
+  if (['todo', 'doing', 'done'].includes(type)) {
+    taskFilter = type;
+    state.taskRangeScoped = true;
+    syncTaskFilterButtons();
+    showView('tasks');
+    renderTasks();
+    toast(`已打开${b.label}「${STATUS_LABEL[type]}」任务明细`, 'info');
+    return;
+  }
+  if (type === 'schedule') {
+    state.scheduleRangeScoped = true;
+    showView('schedule');
+    renderSchedules();
+    toast(`已打开${b.label}日程明细`, 'info');
+    return;
+  }
+  if (type === 'goal') {
+    state.goalRangeScoped = true;
+    showView('plan');
+    renderGoals();
+    toast(`已打开${b.label}目标明细`, 'info');
+  }
+}
+
+function toggleTaskScope() {
+  state.taskRangeScoped = !state.taskRangeScoped;
+  renderTasks();
+  updateScopeChips();
+}
+
+function toggleScheduleScope() {
+  state.scheduleRangeScoped = !state.scheduleRangeScoped;
+  renderSchedules();
+  updateScopeChips();
+}
+
+function toggleGoalScope() {
+  state.goalRangeScoped = !state.goalRangeScoped;
+  renderGoals();
+  updateScopeChips();
+}
+
+function syncTaskFilterButtons() {
+  document.querySelectorAll('.f-btn').forEach(x => {
+    x.style.background = x.dataset.f === taskFilter ? '#dbeafe' : '';
+  });
+}
+
+function refreshDashboard() {
+  renderRangeTabs();
+  renderTasks();
+  renderSchedules();
+  renderGoals();
+  loadTrend();
+  loadTimeAllocation();
+}
+
+function setDateRange(range) {
+  if (!['today', '7d', '30d', 'month', 'custom'].includes(range)) return;
+  state.dateRange = range;
+  closeCustomRange();
+  refreshDashboard();
+  toast(`已切换到${getRangeBounds().label}，统计已刷新`, 'success');
+}
+
+function cycleDateRange() {
+  const order = ['today', '7d', '30d', 'month'];
+  const i = order.indexOf(state.dateRange);
+  setDateRange(order[(i + 1) % order.length]);
+}
+
+function toggleCustomRange() {
+  const box = document.getElementById('customRangeBox');
+  const open = box.style.display !== 'flex';
+  box.style.display = open ? 'flex' : 'none';
+  if (open) {
+    const b = getRangeBounds();
+    document.getElementById('rangeStart').value = b.start;
+    document.getElementById('rangeEnd').value = b.end;
+  }
+}
+
+function closeCustomRange() {
+  const box = document.getElementById('customRangeBox');
+  if (box) box.style.display = 'none';
+}
+
+function applyCustomRange() {
+  const start = document.getElementById('rangeStart').value;
+  const end = document.getElementById('rangeEnd').value;
+  if (!start || !end) { toast('请选择完整起止日期', 'error'); return; }
+  if (end < start) { toast('结束日期不能早于开始日期', 'error'); return; }
+  state.customRange = { start, end };
+  setDateRange('custom');
+}
+
+function onTrendDaysChange() {
+  const days = Number(document.getElementById('trendDays').value) || 7;
+  const end = todayStr();
+  const start = dateStr(addDays(new Date(), -(days - 1)));
+  state.customRange = { start, end };
+  setDateRange('custom');
+}
+
+/* ================= 实时时钟 ================= */
+function tick() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const wd = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+  document.getElementById('nowDate').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${wd}`;
+  document.getElementById('nowTime').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+tick(); setInterval(tick, 1000);
+renderRangeTabs();
+
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+document.getElementById('schDate').value = todayStr();
+
+/* ================= 常量映射 ================= */
+const TAG_CLS = { '工作': 'work', '沟通': 'comm', '计划': 'plan', '会议': 'meet', '资料': 'doc', '项目': 'proj', '复盘': 'review' };
+const STATUS_LABEL = { todo: '待办', doing: '进行中', done: '已完成' };
+const STATUS_CLS = { todo: 's-todo', doing: 's-doing', done: 's-done' };
+const STATUS_ORDER = ['todo', 'doing', 'done'];
+const COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4'];
+
+/* ================= 渲染：任务 ================= */
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  const base = state.taskRangeScoped ? tasksInRange() : state.tasks;
+  const filtered = base.filter(t => taskFilter === 'all' || t.status === taskFilter);
+  list.innerHTML = filtered.length ? filtered.map(t => {
+    const i = state.tasks.indexOf(t);
+    return `<div class="task-row ${t.status === 'done' ? 'done' : ''}">
+      <span class="name">${esc(t.name)}</span>
+      <span class="tag ${TAG_CLS[t.tag] || 'work'}">${esc(t.tag)}</span>
+      <span class="status-tag ${STATUS_CLS[t.status]}" style="cursor:pointer" title="点击切换状态" onclick="cycleStatus(${i})">${STATUS_LABEL[t.status]}</span>
+      <button class="icon-btn" title="删除" onclick="delTask(${i})">🗑️</button>
+    </div>`;
+  }).join('') : `<div class="empty">${state.taskRangeScoped ? getRangeBounds().label + '内' : ''}暂无任务，快去添加一个吧～</div>`;
+
+  const all = { todo: 0, doing: 0, done: 0 };
+  base.forEach(t => { if (all[t.status] !== undefined) all[t.status]++; });
+  const scopeName = state.taskRangeScoped ? `${getRangeBounds().label}区间` : '全部';
+  document.getElementById('taskSummary').textContent = `${scopeName}共 ${base.length} 条：待办 ${all.todo} · 进行中 ${all.doing} · 已完成 ${all.done}`;
+
+  const c = { todo: 0, doing: 0, done: 0 };
+  tasksInRange().forEach(t => { if (c[t.status] !== undefined) c[t.status]++; });
+  document.getElementById('statTodo').textContent = c.todo;
+  document.getElementById('statDoing').textContent = c.doing;
+  document.getElementById('statDone').textContent = c.done;
+  renderDashTodos();
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+async function addTask() {
+  const inp = document.getElementById('taskInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  const tag = document.getElementById('taskTag').value;
+  setLoading(true);
+  try {
+    const created = await api.post('/tasks', { name, tag, status: 'todo' });
+    state.tasks.unshift(created);
+    inp.value = '';
+    renderTasks();
+    loadTrend();
+    await refreshNotifications();
+    toast('任务已保存到数据库', 'success');
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function delTask(i) {
+  const task = state.tasks[i];
+  if (!task) return;
+  setLoading(true);
+  try {
+    await api.del('/tasks/' + task.id);
+    state.tasks.splice(i, 1);
+    renderTasks();
+    loadTrend();
+    await refreshNotifications();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function cycleStatus(i) {
+  const task = state.tasks[i];
+  if (!task) return;
+  const next = STATUS_ORDER[(STATUS_ORDER.indexOf(task.status) + 1) % 3];
+  setLoading(true);
+  try {
+    const updated = await api.patch('/tasks/' + task.id, { status: next });
+    state.tasks[i] = updated;
+    renderTasks();
+    loadTrend();
+    await refreshNotifications();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+document.querySelectorAll('.f-btn').forEach(b => b.onclick = () => {
+  taskFilter = b.dataset.f;
+  syncTaskFilterButtons();
+  renderTasks();
+});
+document.getElementById('taskInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+/* ================= 今日待办（与任务管理联动） ================= */
+function renderDashTodos() {
+  const range = getRangeBounds();
+  const todays = tasksInRange().filter(t => t.status !== 'done');
+  const times = ['10:00', '11:00', '14:00', '15:30', '16:30', '17:30', '20:00'];
+  document.getElementById('todoList').innerHTML = todays.length ? todays.map((t, i) =>
+    `<label class="todo-item"><input type="checkbox" disabled>
+     <span class="name">${esc(t.name)}</span><span class="tag ${TAG_CLS[t.tag] || 'work'}">${esc(t.tag)}</span>
+     <span class="time">${times[i % 7]}</span></label>`).join('')
+    : `<div class="empty">${range.label}内没有待办任务 🎉</div>`;
+  document.getElementById('todoCount').textContent = todays.length;
+}
+
+/* ================= 渲染：日程 ================= */
+function renderSchedules() {
+  const base = state.scheduleRangeScoped ? schedulesInRange() : state.schedules;
+  const sorted = [...base].sort((a, b) => (a.date + a.start_time).localeCompare(b.date + b.start_time));
+  document.getElementById('schList').innerHTML = sorted.length ? sorted.map(s => {
+    const i = state.schedules.indexOf(s);
+    return `<div class="sched-item">
+      <span class="dot" style="background:${s.color}"></span>
+      <span class="tm" style="width:170px">${s.date} ${s.start_time}-${s.end_time}</span>
+      <span class="what">${esc(s.title)}</span>
+      <button class="icon-btn" onclick="delSchedule(${i})">🗑️</button></div>`;
+  }).join('') : `<div class="empty">${state.scheduleRangeScoped ? getRangeBounds().label + '内' : ''}暂无日程</div>`;
+
+  const range = getRangeBounds();
+  const scoped = schedulesInRange();
+  document.getElementById('dashSchedule').innerHTML = scoped.length ? scoped.map(s =>
+    `<div class="sched-item"><span class="dot" style="background:${s.color}"></span>
+     <span class="tm">${s.date.slice(5)} ${s.start_time}-${s.end_time}</span><span class="what">${esc(s.title)}</span></div>`).join('')
+    : `<div class="empty">${range.label}暂无日程安排</div>`;
+  document.getElementById('statSched').textContent = scoped.length;
+}
+
+async function addSchedule() {
+  const d = document.getElementById('schDate').value || todayStr();
+  const st = document.getElementById('schStart').value || '09:00';
+  const et = document.getElementById('schEnd').value || '10:00';
+  const t = document.getElementById('schTitle').value.trim() || '未命名日程';
+  setLoading(true);
+  try {
+    const created = await api.post('/schedules', { date: d, start_time: st, end_time: et, title: t, color: COLORS[state.schedules.length % COLORS.length] });
+    state.schedules.push(created);
+    document.getElementById('schTitle').value = '';
+    document.getElementById('schStart').value = '';
+    document.getElementById('schEnd').value = '';
+    renderSchedules();
+    await refreshNotifications();
+    toast('日程已保存', 'success');
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function delSchedule(i) {
+  const s = state.schedules[i];
+  if (!s) return;
+  setLoading(true);
+  try {
+    await api.del('/schedules/' + s.id);
+    state.schedules.splice(i, 1);
+    renderSchedules();
+    await refreshNotifications();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+/* ================= 渲染：目标 ================= */
+function goalItemHtml(g, i, withDelete) {
+  return `<div class="goal">
+    <div class="g-top"><span>🎯 ${esc(g.name)}</span><b style="cursor:pointer" title="点击调整进度" onclick="editGoal(${i})">${g.pct}%</b>
+    ${withDelete ? `<span class="icon-btn" title="删除" onclick="delGoal(${i})" style="margin-left:8px">🗑️</span>` : ''}</div>
+    <div class="bar"><i style="width:${g.pct}%"></i></div></div>`;
+}
+
+function renderGoals() {
+  const range = getRangeBounds();
+  const scoped = goalsInRange();
+  const listBase = state.goalRangeScoped ? scoped : state.goals;
+  const listHtml = listBase.map(g => goalItemHtml(g, state.goals.indexOf(g), true)).join('');
+  const dashHtml = scoped.map(g => goalItemHtml(g, state.goals.indexOf(g), false)).join('');
+  document.getElementById('goalList').innerHTML = listBase.length ? listHtml : `<div class="empty">${state.goalRangeScoped ? range.label + '内' : ''}暂无目标</div>`;
+  document.getElementById('dashGoals').innerHTML = scoped.length ? dashHtml : `<div class="empty">${range.label}暂无目标</div>`;
+  const avg = scoped.length ? Math.round(scoped.reduce((s, g) => s + g.pct, 0) / scoped.length) : 0;
+  document.getElementById('statGoals').textContent = scoped.length;
+  document.getElementById('statGoalRate').textContent = avg + '%';
+  document.getElementById('statGoalBar').style.width = avg + '%';
+}
+
+async function addGoal() {
+  const inp = document.getElementById('goalInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  setLoading(true);
+  try {
+    const created = await api.post('/goals', { name, pct: 0 });
+    state.goals.push(created);
+    inp.value = '';
+    renderGoals();
+    await refreshNotifications();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function editGoal(i) {
+  const g = state.goals[i];
+  if (!g) return;
+  const v = prompt('调整目标进度（0-100）：', g.pct);
+  if (v === null) return;
+  const n = Math.max(0, Math.min(100, parseInt(v) || 0));
+  setLoading(true);
+  try {
+    const updated = await api.patch('/goals/' + g.id, { pct: n });
+    state.goals[i] = updated;
+    renderGoals();
+    await refreshNotifications();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function delGoal(i) {
+  const g = state.goals[i];
+  if (!g) return;
+  setLoading(true);
+  try {
+    await api.del('/goals/' + g.id);
+    state.goals.splice(i, 1);
+    renderGoals();
+    await refreshNotifications();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+/* ================= 渲染：备忘 ================= */
+function renderMemos() {
+  document.getElementById('memoList').innerHTML = state.memos.map((m, i) =>
+    `<label class="memo-item"><input type="checkbox" ${m.done ? 'checked' : ''} data-i="${i}">${esc(m.name)}
+     <span class="icon-btn" title="删除" onclick="delMemo(${i})" style="margin-left:auto">🗑️</span></label>`).join('') || '<div class="empty">暂无备忘</div>';
+  document.querySelectorAll('#memoList input').forEach(inp => inp.onchange = async e => {
+    const idx = e.target.dataset.i;
+    const m = state.memos[idx];
+    try {
+      const updated = await api.patch('/memos/' + m.id, { done: e.target.checked });
+      state.memos[idx] = updated;
+      await refreshNotifications();
+    } catch (err) { renderMemos(); }
+  });
+}
+
+async function addMemo() {
+  const inp = document.getElementById('memoInput');
+  const name = inp.value.trim();
+  if (!name) { toast('请输入备忘事项', 'error'); inp.focus(); return; }
+  setLoading(true);
+  try {
+    const created = await api.post('/memos', { name, done: false });
+    state.memos.push(created);
+    inp.value = '';
+    renderMemos();
+    await refreshNotifications();
+    toast('备忘已添加', 'success');
+  } catch (e) {} finally { setLoading(false); }
+}
+document.getElementById('memoInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addMemo();
+});
+
+async function delMemo(i) {
+  const m = state.memos[i];
+  if (!m) return;
+  try {
+    await api.del('/memos/' + m.id);
+    state.memos.splice(i, 1);
+    renderMemos();
+    await refreshNotifications();
+  } catch (e) {}
+}
+
+/* ================= 渲染：项目 ================= */
+function renderProjects() {
+  document.getElementById('projGrid').innerHTML = state.projects.map((p, i) => `
+    <div class="card proj-card">
+      <div class="p-top"><b>${esc(p.name)}</b><span class="tag proj">${p.pct}%</span></div>
+      <div class="bar"><i style="width:${p.pct}%"></i></div>
+      <div class="meta">负责人：${esc(p.owner)} · 截止：${p.deadline || '未设置'}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" onclick="editProject(${i})">更新进度</button>
+        <button class="btn danger" onclick="delProject(${i})">删除</button>
+      </div>
+    </div>`).join('') || '<div class="empty">暂无项目</div>';
+}
+
+async function addProject() {
+  const nameInp = document.getElementById('projNameInput');
+  const ownerInp = document.getElementById('projOwnerInput');
+  const deadlineInp = document.getElementById('projDeadlineInput');
+  const name = nameInp.value.trim();
+  const owner = ownerInp.value.trim() || '我';
+  const deadline = deadlineInp.value || null;
+  if (!name) { toast('请输入项目名称', 'error'); nameInp.focus(); return; }
+  setLoading(true);
+  try {
+    const created = await api.post('/projects', { name, pct: 0, owner, deadline });
+    state.projects.push(created);
+    nameInp.value = '';
+    deadlineInp.value = '';
+    renderProjects();
+    await refreshNotifications();
+    toast('项目已添加', 'success');
+  } catch (e) {} finally { setLoading(false); }
+}
+document.getElementById('projNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addProject();
+});
+
+async function editProject(i) {
+  const p = state.projects[i];
+  if (!p) return;
+  const v = prompt(`「${p.name}」当前进度（0-100）：`, p.pct);
+  if (v === null) return;
+  const n = Math.max(0, Math.min(100, parseInt(v) || 0));
+  setLoading(true);
+  try {
+    const updated = await api.patch('/projects/' + p.id, { pct: n });
+    state.projects[i] = updated;
+    renderProjects();
+    await refreshNotifications();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function delProject(i) {
+  const p = state.projects[i];
+  if (!p) return;
+  try {
+    await api.del('/projects/' + p.id);
+    state.projects.splice(i, 1);
+    renderProjects();
+    await refreshNotifications();
+  } catch (e) {}
+}
+
+/* ================= 日常记录（自动保存到服务端） ================= */
+const noteArea = document.getElementById('noteArea');
+let noteTimer = null;
+function scheduleNoteSave() {
+  document.getElementById('noteSaved').textContent = '保存中...';
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(async () => {
+    try {
+      await api.put('/note', { content: noteArea.value });
+      document.getElementById('noteSaved').textContent = '已自动保存 ✓';
+    } catch (e) {
+      document.getElementById('noteSaved').textContent = '保存失败';
+    }
+  }, 600);
+}
+noteArea.addEventListener('input', scheduleNoteSave);
+
+/* ================= 协作留言 ================= */
+const msgArea = document.getElementById('msgArea');
+async function saveMsg() {
+  try {
+    await api.put('/message', { content: msgArea.value });
+    toast('留言已保存到数据库', 'success');
+  } catch (e) {}
+}
+
+/* ================= 文档资料（静态展示，保持原样） ================= */
+const docs = [
+  { ico: '📄', name: '项目周报模板.docx', meta: '修改于 3 天前' },
+  { ico: '📊', name: '2026 Q4 工作台账.xlsx', meta: '修改于 今天' },
+  { ico: '📑', name: '需求文档 V2.pdf', meta: '修改于 1 天前' },
+  { ico: '🖼️', name: '品牌视觉规范.png', meta: '修改于 1 周前' },
+  { ico: '📝', name: '会议纪要汇总.md', meta: '修改于 2 天前' },
+  { ico: '🧠', name: '产品规划脑图.xmind', meta: '修改于 5 天前' },
+  { ico: '📥', name: '客户反馈归档.zip', meta: '修改于 2 周前' },
+  { ico: '☁️', name: '云端备份文件夹', meta: '同步于 1 小时前' },
+];
+document.getElementById('docGrid').innerHTML = docs.map(d =>
+  `<div class="doc-item" title="示例文档，可接入真实云盘"><div class="d-ico">${d.ico}</div>
+   <div class="d-name">${d.name}</div><div class="d-meta">${d.meta}</div></div>`).join('');
+
+/* ================= 工作任务趋势：全部来自 /api/stats/trend 真实数据 ================= */
+function syncTrendSelect(days) {
+  const sel = document.getElementById('trendDays');
+  if (!sel) return;
+  let opt = Array.from(sel.options).find(o => o.value === String(days));
+  if (!opt) {
+    opt = document.createElement('option');
+    opt.value = String(days);
+    opt.textContent = `近${days}天`;
+    sel.insertBefore(opt, sel.firstChild);
+  }
+  sel.value = String(days);
+}
+
+async function loadTrend() {
+  const b = getRangeBounds();
+  syncTrendSelect(b.days);
+  try {
+    state.trend = await api.get(`/stats/trend?start_date=${b.start}&end_date=${b.end}`, { silent: true });
+  } catch (e) {
+    state.trend = null;
+  }
+  renderTrendChart();
+}
+
+function renderTrendChart() {
+  const svg = document.getElementById('trendChart');
+  const rows = (state.trend && state.trend.data) || [];
+  if (!rows.length) {
+    svg.innerHTML = '<text x="320" y="120" text-anchor="middle" font-size="13" fill="#94a3b8">暂无任务数据，添加任务后会显示真实趋势</text>';
+    return;
+  }
+  const W = 640, H = 240, px = 45, base = H - 30, bw = (W - px - 12) / rows.length;
+  const max = Math.max(5, ...rows.map(r => Math.max(r.added, r.done)));
+  const top = Math.ceil(max / 5) * 5;
+  let s = '';
+  for (let v = 0; v <= top; v += 5) {
+    const y = base - (v / top) * (H - 60);
+    s += `<line x1="${px}" y1="${y}" x2="${W - 12}" y2="${y}" stroke="#e2e8f0"/>` +
+      `<text x="${px - 8}" y="${y + 4}" font-size="10" fill="#94a3b8" text-anchor="end">${v}</text>`;
+  }
+  for (let v = 0; v <= 100; v += 20) {
+    const y = base - (v / 100) * (H - 60);
+    s += `<text x="${W - 10}" y="${y + 4}" font-size="10" fill="#f59e0b" text-anchor="start">${v}%</text>`;
+  }
+  const pts = [];
+  rows.forEach((r, i) => {
+    const cx = px + bw * (i + 0.5);
+    const h1 = (r.added / top) * (H - 60), h2 = (r.done / top) * (H - 60);
+    s += `<rect x="${cx - 14}" y="${base - h1}" width="12" height="${h1}" rx="3" fill="#3b82f6"><title>${r.date} 新增 ${r.added}</title></rect>` +
+      `<rect x="${cx + 2}" y="${base - h2}" width="12" height="${h2}" rx="3" fill="#22c55e"><title>${r.date} 完成 ${r.done}</title></rect>`;
+    pts.push([cx, base - (r.rate / 100) * (H - 60)]);
+    s += `<text x="${cx}" y="${base + 16}" font-size="10" fill="#64748b" text-anchor="middle">${r.label}</text>` +
+      `<text x="${cx}" y="${base + 29}" font-size="10" fill="#64748b" text-anchor="middle">${r.weekday}</text>`;
+  });
+  s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
+  pts.forEach((p, i) => {
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="#f59e0b" stroke-width="2.5"><title>${rows[i].date} 完成率 ${rows[i].rate}%</title></circle>`;
+  });
+  svg.innerHTML = s;
+}
+
+/* ================= 时间分配：按当前区间由真实工时记录现算 ================= */
+const TIME_CATEGORY_COLORS = [
+  ['项目工作', '#3b82f6'], ['资料整理', '#22c55e'], ['协作沟通', '#f59e0b'],
+  ['学习提升', '#ef4444'], ['日常事务', '#a855f7'],
+];
+
+function loadTimeAllocation() {
+  const b = getRangeBounds();
+  const logs = timeLogsInRange();
+  const hours = {};
+  TIME_CATEGORY_COLORS.forEach(([cat]) => { hours[cat] = 0; });
+  logs.forEach(l => { if (hours[l.category] !== undefined) hours[l.category] += Number(l.hours) || 0; });
+  const total = Math.round(Object.values(hours).reduce((s, v) => s + v, 0) * 100) / 100;
+  state.allocation = {
+    period: state.dateRange,
+    start_date: b.start,
+    end_date: b.end,
+    label: b.label,
+    total_hours: total,
+    record_count: logs.length,
+    has_data: total > 0,
+    items: TIME_CATEGORY_COLORS.map(([category, color]) => ({
+      category, color,
+      hours: Math.round(hours[category] * 100) / 100,
+      percent: total ? Math.round(hours[category] / total * 1000) / 10 : 0,
+    })),
+  };
+  renderTimeAllocation();
+}
+
+function renderTimeAllocation() {
+  const a = state.allocation;
+  const items = (a && a.items) || [];
+  const C = 2 * Math.PI * 70;
+  let off = 0, s = '', lg = '';
+  items.forEach(it => {
+    const len = C * it.percent / 100;
+    if (it.percent > 0) {
+      s += `<circle cx="100" cy="100" r="70" fill="none" stroke="${it.color}" stroke-width="26" stroke-dasharray="${Math.max(0, len - 3)} ${C - len + 3}" stroke-dashoffset="${-off}"><title>${it.category} ${it.hours} 小时（${it.percent}%）</title></circle>`;
+      off += len;
+    }
+    lg += `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;margin-bottom:8px">
+         <i style="width:10px;height:10px;border-radius:3px;background:${it.color};display:inline-block"></i>${it.category}
+         <b style="margin-left:auto;color:#1e293b">${it.percent}%</b></div>`;
+  });
+  document.getElementById('donut').innerHTML = s || `<circle cx="100" cy="100" r="70" fill="none" stroke="#e2e8f0" stroke-width="26"/>`;
+  document.getElementById('donutTotal').textContent = ((a && a.total_hours) || 0) + 'h';
+  if (!a || !a.has_data) {
+    lg += '<div style="font-size:11px;color:#94a3b8;margin-top:6px">暂无工时记录，点右上角「＋ 记录」添加真实数据</div>';
+  }
+  document.getElementById('donutLegend').innerHTML = lg;
+  renderTimeLogList();
+}
+
+function toggleTimePeriod() {
+  cycleDateRange();
+}
+
+function toggleTimeLogForm() {
+  const f = document.getElementById('timeLogForm');
+  f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+  if (f.style.display === 'flex') document.getElementById('tlDate').value = todayStr();
+}
+
+async function loadTimeLogs() {
+  try {
+    state.timeLogs = await api.get('/time-logs', { silent: true }) || [];
+  } catch (e) {
+    state.timeLogs = [];
+  }
+  renderTimeLogList();
+}
+
+function renderTimeLogList() {
+  const box = document.getElementById('timeLogList');
+  if (!box) return;
+  const b = getRangeBounds();
+  const logs = timeLogsInRange().slice(0, 8);
+  box.innerHTML = logs.length
+    ? `<div style="color:#94a3b8;margin-bottom:4px">${b.label}工时记录（点击 🗑️ 删除）</div>` + logs.map(l =>
+        `<div style="display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px dashed #f1f5f9">
+           <span>${esc(l.log_date)}</span><span>${esc(l.category)}</span><b>${Number(l.hours).toFixed(1)}h</b>
+           <span style="color:#94a3b8;flex:1">${esc(l.note || '')}</span>
+           <span style="cursor:pointer" onclick="delTimeLog(${l.id})" title="删除">🗑️</span>
+         </div>`).join('')
+    : '';
+}
+
+async function addTimeLog() {
+  const date = document.getElementById('tlDate').value || todayStr();
+  const category = document.getElementById('tlCategory').value;
+  const hours = Number(document.getElementById('tlHours').value);
+  const note = document.getElementById('tlNote').value.trim();
+  if (!hours || hours <= 0) { toast('请填写有效的小时数', 'error'); return; }
+  setLoading(true);
+  try {
+    await api.post('/time-logs', { log_date: date, category, hours, note });
+    document.getElementById('tlHours').value = '';
+    document.getElementById('tlNote').value = '';
+    toggleTimeLogForm();
+    await loadTimeLogs();
+    loadTimeAllocation();
+    toast('工时已记录，图表已更新', 'success');
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function delTimeLog(id) {
+  setLoading(true);
+  try {
+    await api.del('/time-logs/' + id);
+    await loadTimeLogs();
+    loadTimeAllocation();
+  } catch (e) {} finally { setLoading(false); }
+}
+
+async function loadStats() {
+  await loadTrend();
+  await loadTimeLogs();
+  loadTimeAllocation();
+}
+
+/* ================= 设置 ================= */
+document.getElementById('setName').value = state.username;
+document.getElementById('userName').textContent = state.username;
+async function saveSettings() {
+  const name = document.getElementById('setName').value.trim() || '小元';
+  try {
+    await api.put('/setting/username', { value: name });
+    state.username = name;
+    syncUserName();
+    toast('设置已保存到数据库', 'success');
+  } catch (e) {}
+}
+
+/* 点击侧边栏昵称/顶部用户区，弹窗修改名称 */
+async function renameUser() {
+  const name = prompt('请输入昵称：', state.username || '小元');
+  if (name === null) return;
+  const clean = name.trim() || '小元';
+  if (clean === state.username) return;
+  try {
+    await api.put('/setting/username', { value: clean });
+    state.username = clean;
+    syncUserName();
+    toast('昵称已更新', 'success');
+  } catch (e) {}
+}
+
+/* 三处昵称同步显示 */
+function syncUserName() {
+  document.getElementById('userName').textContent = state.username;
+  document.getElementById('sideName').textContent = state.username;
+  const sn = document.getElementById('setName');
+  if (sn) sn.value = state.username;
+  if (!state.avatar) applyAvatar();
+}
+
+/* 上传头像：读取图片 -> canvas 压缩 -> base64 存入服务端设置 */
+function uploadAvatar(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('请选择图片文件', 'error'); input.value = ''; return; }
+  if (file.size > 8 * 1024 * 1024) { toast('图片不能超过 8MB', 'error'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      // 压缩为 200x200 的 JPEG，控制 base64 体积
+      const size = 200;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      // 居中裁剪为正方形
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+      ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      setLoading(true);
+      api.put('/setting/avatar', { value: dataUrl })
+        .then(() => {
+          state.avatar = dataUrl;
+          applyAvatar();
+          toast('头像已更新', 'success');
+        })
+        .catch(() => {})
+        .finally(() => { setLoading(false); input.value = ''; });
+    };
+    img.onerror = () => { toast('图片读取失败', 'error'); input.value = ''; };
+    img.src = e.target.result;
+  };
+  reader.onerror = () => { toast('文件读取失败', 'error'); input.value = ''; };
+  reader.readAsDataURL(file);
+}
+function exportData() {
+  const data = {
+    tasks: state.tasks, schedules: state.schedules, goals: state.goals,
+    memos: state.memos, projects: state.projects, note: noteArea.value, message: msgArea.value,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'workbench-backup.json';
+  a.click();
+}
+async function resetData() {
+  if (!confirm('确定清空全部数据吗？此操作不可恢复（建议先导出备份）。')) return;
+  setLoading(true);
+  try {
+    await api.post('/reset');
+    toast('数据已清空', 'success');
+    setTimeout(() => location.reload(), 500);
+  } catch (e) {} finally { setLoading(false); }
+}
+
+/* ================= 全量渲染 ================= */
+function renderAll() {
+  renderRangeTabs();
+  renderTasks();
+  renderSchedules();
+  renderGoals();
+  renderMemos();
+  renderProjects();
+  noteArea.value = state.note || '';
+  msgArea.value = state.message || '';
+  document.getElementById('setName').value = state.username;
+  document.getElementById('userName').textContent = state.username;
+  document.getElementById('sideName').textContent = state.username;
+  applyAvatar();
+  renderNotifications();
+  renderTrendChart();
+  renderTimeAllocation();
+  document.getElementById('noteSaved').textContent = '已从数据库加载';
+}
+
+/* 通知：更新铃铛徽标数字 */
+function renderNotifications() {
+  const badge = document.getElementById('notifBadge');
+  const n = (state.notifications || []).length;
+  badge.textContent = n > 99 ? '99+' : String(n);
+  badge.style.display = n > 0 ? '' : 'none';
+  // 面板若已打开，同步刷新内容
+  const panel = document.getElementById('notifPanel');
+  if (panel && panel.classList.contains('show')) buildNotifPanel(panel);
+}
+
+/* 任何增改删之后调用：从后端重新取通知，保证铃铛数字和面板同步 */
+async function refreshNotifications() {
+  try {
+    const data = await api.get('/notifications', { silent: true });
+    state.notifications = (data && data.notifications) || [];
+  } catch (e) {
+    // 刷新失败时保留现有通知，不影响用户刚刚完成的主操作
+  }
+  renderNotifications();
+}
+
+/* 把头像应用到侧边栏与顶部两处（有图用图，无图显示文字） */
+function applyAvatar() {
+  const url = state.avatar || '';
+  ['sideAvatar', 'topAvatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (url) {
+      el.style.backgroundImage = `url("${url}")`;
+      el.classList.add('has-img');
+    } else {
+      el.style.backgroundImage = '';
+      el.classList.remove('has-img');
+      el.textContent = id === 'sideAvatar' ? '我' : state.username.charAt(0) || '小';
+    }
+  });
+}
+
+/* ================= 启动：从后端拉取全部数据 ================= */
+async function bootstrap() {
+  setLoading(true);
+  try {
+    const data = await api.get('/bootstrap', { silent: true });
+    Object.assign(state, data);
+    await loadStats();
+    renderAll();
+  } catch (e) {
+    // 首次连接失败时仍渲染空态，避免整页空白
+    renderAll();
+    toast('数据加载失败，请确认后端服务已启动', 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+bootstrap();
+
+/* ================= AI 助手选择面板 ================= */
+const AI_TOOLS = [
+  { name: '豆包',        logo: '🫘', color: '#3b82f6', desc: '字节跳动 · 中文对话',       url: 'https://www.doubao.com/' },
+  { name: '通义千问',    logo: '🧠', color: '#8b5cf6', desc: '阿里云 · 多模态问答',      url: 'https://tongyi.aliyun.com/' },
+  { name: 'WorkBuddy',   logo: '💼', color: '#2563eb', desc: '腾讯 · AI 工作助手',       url: 'https://www.workbuddy.cn/' },
+  { name: 'ChatGPT',     logo: '🤖', color: '#10b981', desc: 'OpenAI · 通用对话',        url: 'https://chatgpt.com/' },
+  { name: 'Kimi',        logo: '🌙', color: '#0ea5e9', desc: '月之暗面 · 长文本处理',    url: 'https://kimi.moonshot.cn/' },
+  { name: 'DeepSeek',    logo: '🐋', color: '#4f46e5', desc: '深度求索 · 推理编程',      url: 'https://chat.deepseek.com/' },
+  { name: '文心一言',    logo: '📚', color: '#ef4444', desc: '百度 · 中文创作',          url: 'https://yiyan.baidu.com/' },
+  { name: '腾讯元宝',    logo: '💎', color: '#f59e0b', desc: '腾讯 · 混元大模型',        url: 'https://yuanbao.tencent.com/' },
+];
+
+function openAIModal() {
+  let mask = document.getElementById('aiModalMask');
+  if (!mask) {
+    mask = document.createElement('div');
+    mask.id = 'aiModalMask';
+    mask.className = 'modal-mask';
+    mask.innerHTML = `
+      <div class="ai-modal" onclick="event.stopPropagation()">
+        <div class="ai-modal-hd">
+          <h3>🤖 选择 AI 助手</h3>
+          <button class="close" onclick="closeAIModal()" title="关闭">×</button>
+        </div>
+        <div class="ai-modal-bd">
+          <div class="ai-modal-tip">点击后在浏览器新标签页打开对应官网</div>
+          <div class="ai-grid">
+            ${AI_TOOLS.map((t, i) => `
+              <a class="ai-card" href="${t.url}" target="_blank" rel="noopener noreferrer" title="打开 ${t.name}">
+                <div class="ai-logo" style="background:${t.color}">${t.logo}</div>
+                <div class="ai-name">${t.name}</div>
+                <div class="ai-desc">${t.desc}</div>
+              </a>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    mask.addEventListener('click', closeAIModal);
+    document.body.appendChild(mask);
+  }
+  mask.classList.add('show');
+}
+
+function closeAIModal() {
+  const mask = document.getElementById('aiModalMask');
+  if (mask) mask.classList.remove('show');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAIModal(); closeNotifications(); }
+});
+
+/* ================= 通知面板 ================= */
+function buildNotifPanel(panel) {
+  const list = state.notifications || [];
+  const body = panel.querySelector('.notif-body');
+  if (!list.length) {
+    body.innerHTML = '<div class="notif-empty">🎉 暂无待处理提醒</div>';
+    return;
+  }
+  body.innerHTML = list.map((n, i) => `
+    <div class="notif-item" onclick="goNotif(${i})">
+      <span class="notif-dot ${n.level || 'info'}"></span>
+      <div><div class="nt">${esc(n.title)}</div><div class="nd">${esc(n.desc || '')}</div></div>
+    </div>`).join('');
+}
+
+function openNotifications() {
+  let panel = document.getElementById('notifPanel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'notifPanel';
+    panel.className = 'notif-panel';
+    panel.innerHTML = `
+      <div class="notif-hd"><b>🔔 通知提醒</b><span class="clear" onclick="clearNotifications(event)">全部已读</span></div>
+      <div class="notif-body"></div>`;
+    document.body.appendChild(panel);
+  }
+  buildNotifPanel(panel);
+  const willShow = !panel.classList.contains('show');
+  panel.classList.toggle('show', willShow);
+  if (willShow) {
+    setTimeout(() => document.addEventListener('click', onNotifOutside), 0);
+  }
+}
+
+function onNotifOutside(e) {
+  const panel = document.getElementById('notifPanel');
+  if (!panel || !panel.classList.contains('show')) return;
+  if (panel.contains(e.target) || document.getElementById('bellBtn').contains(e.target)) return;
+  closeNotifications();
+}
+
+function closeNotifications() {
+  const panel = document.getElementById('notifPanel');
+  if (panel) panel.classList.remove('show');
+  document.removeEventListener('click', onNotifOutside);
+}
+
+function goNotif(i) {
+  const n = (state.notifications || [])[i];
+  if (!n) return;
+  closeNotifications();
+  if (n.view) showView(n.view);
+}
+
+function clearNotifications(e) {
+  if (e) e.stopPropagation();
+  state.notifications = [];
+  renderNotifications();
+  const panel = document.getElementById('notifPanel');
+  if (panel) buildNotifPanel(panel);
+  toast('已标记为已读', 'success');
+}
+
+</script>
+
+
+</body></html>

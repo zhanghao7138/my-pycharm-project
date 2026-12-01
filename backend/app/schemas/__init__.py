@@ -1,0 +1,40 @@
+"""Pydantic 数据传输对象：请求校验与响应序列化。"""
+
+from app.schemas.dto import (
+    GoalCreate,
+    GoalOut,
+    GoalUpdate,
+    MemoCreate,
+    MemoOut,
+    MemoUpdate,
+    MessageOut,
+    MessageUpdate,
+    NoteOut,
+    NoteUpdate,
+    ProjectCreate,
+    ProjectOut,
+    ProjectUpdate,
+    ScheduleCreate,
+    ScheduleOut,
+    ScheduleUpdate,
+    SettingOut,
+    SettingUpdate,
+    TaskCreate,
+    TaskOut,
+    TaskUpdate,
+    TimeLogCreate,
+    TimeLogOut,
+    TimeLogUpdate,
+)
+
+__all__ = [
+    "TaskCreate", "TaskOut", "TaskUpdate",
+    "ScheduleCreate", "ScheduleOut", "ScheduleUpdate",
+    "GoalCreate", "GoalOut", "GoalUpdate",
+    "MemoCreate", "MemoOut", "MemoUpdate",
+    "ProjectCreate", "ProjectOut", "ProjectUpdate",
+    "NoteUpdate", "NoteOut",
+    "MessageUpdate", "MessageOut",
+    "SettingUpdate", "SettingOut",
+    "TimeLogCreate", "TimeLogOut", "TimeLogUpdate",
+]

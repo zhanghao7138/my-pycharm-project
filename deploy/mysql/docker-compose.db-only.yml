@@ -1,0 +1,54 @@
+# 仅把 MySQL 容器化（可选方案）
+# 适用：WordPress 用的是独立数据库，工作台的 MySQL 可以单独迁移到容器
+#
+# 用法（在 deploy/mysql 目录下）：
+#   1) 把真实密码写进同目录 .env：MYSQL_ROOT_PASSWORD=xxx / MYSQL_PASSWORD=xxx
+#   2) 先备份现有库：mysqldump -uroot -p --single-transaction workbench > /tmp/workbench.sql
+#   3) 停用系统 mysqld：sudo systemctl stop mysqld && sudo systemctl disable mysqld
+#   4) 启动容器：docker compose -f docker-compose.db-only.yml up -d
+#   5) 导入数据：docker compose -f docker-compose.db-only.yml exec -T db \
+#        mysql -uroot -p"$MYSQL_ROOT_PASSWORD" workbench < /tmp/workbench.sql
+#   6) 改宿主 .env 的 DATABASE_URL 主机为 127.0.0.1:3307（本文件把容器 3306 映射到宿主 3307）
+#   7) sudo systemctl restart workbench && curl -s http://127.0.0.1:8000/ready
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: workbench-db
+    restart: unless-stopped
+    ports:
+      # 映射到宿主 3307，避免和可能残留的系统 mysqld 冲突；只想本机访问
+      - "127.0.0.1:3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 设置}
+      MYSQL_DATABASE: workbench
+      MYSQL_USER: workbench
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 设置}
+      TZ: Asia/Shanghai
+    command:
+      # 关键：即使容器化也必须调优，否则内存占用不会下降
+      - --innodb_buffer_pool_size=128M
+      - --performance_schema=OFF
+      - --max_connections=30
+      - --innodb_redo_log_capacity=64M
+      - --innodb_log_buffer_size=4M
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - db_data:/var/lib/mysql
+    # 用 cgroup 限制容器内存上限，防止失控拖垮宿主机
+    deploy:
+      resources:
+        limits:
+          memory: 640M
+        reservations:
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
